@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>General Knowledge Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 2em auto;
+      padding: 1em;
+      background: #3b3f46;
+      border-radius: 8px;
+      box-shadow: 0 0 8px #CEC2EB;
+      color: #CEC2EB;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    button {
+      padding: 0.5em 1em;
+      margin: 0.5em 0;
+      color: #3b3f46;
+      background-color: #CEC2EB;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      font-size: 1em;
+      color: #3b3f46;
+      background-color: #CEC2EB;
+      padding: 0.5em;
+      margin: 0.5em 0 1em;
+      box-sizing: border-box;
+    }
+    .result {
+      font-weight: bold;
+      margin-top: 1em;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>General Knowledge Quiz</h1>
+
+  <div id="start-screen">
+    <p>Would you like to take the General Knowledge Quiz?</p>
+    <button onclick="startQuiz()">Yes</button>
+    <button onclick="endQuiz()">No</button>
+  </div>
+
+  <div id="topic-selection" class="hidden">
+    <p>Choose a topic:</p>
+    <button onclick="chooseTopic('Geography')">Geography</button>
+    <button onclick="chooseTopic('Science')">Science</button>
+    <button onclick="chooseTopic('Sports')">Sports</button>
+    <button onclick="backToStart()">Back</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <h2 id="topic-title"></h2>
+    <p id="question-text"></p>
+    <input type="text" id="answer-input" autocomplete="off" />
+    <button onclick="submitAnswer()">Submit</button>
+    <p id="feedback" class="result"></p>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <h2>Quiz Completed!</h2>
+    <p id="score-text"></p>
+    <button onclick="showTopicSelection()">Try Another Topic</button>
+    <button onclick="endQuiz()">Exit</button>
+  </div>
+
+  <script>
+    const questions = {
+      Geography: [
+        { q: "What is the largest country by area?", a: "russia" },
+        { q: "What continent is Egypt in?", a: "africa" },
+        { q: "What is Australia's capital city?", a: "canberra" },
+        { q: "Which country is the Eiffel Tower famous for?", a: "france" }
+      ],
+      Science: [
+        { q: "Which planet is known as the 'Red Planet'?", a: "mars" },
+        { q: "What gas do humans breathe to stay alive?", a: "oxygen" },
+        { q: "How many legs do spiders have?", a: "8" },
+        { q: "What force keeps us on the ground?", a: "gravity" },
+        { q: "What part of the body pumps blood?", a: "heart" },
+        { q: "What is the freezing point of water in Celsius?", a: "0" }
+      ],
+      Sports: [
+        { q: "What word is used for zero in tennis?", a: "love" },
+        { q: "How many players from each team are on the field at once in soccer?", a: "11" },
+        { q: "In cricket, how many points are counted if the ball goes over boundary without bouncing?", a: "6" },
+        { q: "What is Usain Bolt famous for?", a: "100 metre sprint" }
+      ]
+    };
+
+    let currentTopic = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById("start-screen");
+    const topicSelection = document.getElementById("topic-selection");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const topicTitle = document.getElementById("topic-title");
+    const questionText = document.getElementById("question-text");
+    const answerInput = document.getElementById("answer-input");
+    const feedback = document.getElementById("feedback");
+    const scoreText = document.getElementById("score-text");
+
+    function startQuiz() {
+      startScreen.classList.add("hidden");
+      topicSelection.classList.remove("hidden");
+    }
+
+    function endQuiz() {
+      alert("Game over. Thanks for playing!");
+      // Optionally, reset everything
+      location.reload();
+    }
+
+    function backToStart() {
+      topicSelection.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    function chooseTopic(topic) {
+      currentTopic = topic;
+      currentQuestionIndex = 0;
+      score = 0;
+      topicSelection.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      topicTitle.textContent = `Topic: ${topic}`;
+      feedback.textContent = "";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentTopic][currentQuestionIndex].q;
+      questionText.textContent = q;
+      answerInput.value = "";
+      answerInput.focus();
+      feedback.textContent = "";
+    }
+
+    function submitAnswer() {
+      const userAnswer = answerInput.value.trim().toLowerCase();
+      const correctAnswer = questions[currentTopic][currentQuestionIndex].a.toLowerCase();
+
+      if (userAnswer === "") {
+        feedback.textContent = "Please enter an answer.";
+        return;
+      }
+
+      if (userAnswer === correctAnswer) {
+        feedback.textContent = "That is correct!";
+        score++;
+      } else {
+        feedback.textContent = "Sorry, maybe you will get it right next time.";
+      }
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < questions[currentTopic].length) {
+        setTimeout(() => {
+          feedback.textContent = "";
+          showQuestion();
+        }, 1500);
+      } else {
+        setTimeout(showResults, 1500);
+      }
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      scoreText.textContent = `You scored ${score} out of ${questions[currentTopic].length} in ${currentTopic}.`;
+    }
+
+    function showTopicSelection() {
+      resultScreen.classList.add("hidden");
+      topicSelection.classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>
